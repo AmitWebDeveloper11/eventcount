@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Countdown Timer</title>
+    <link rel="icon" type="image/x-icon" href="image/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 class="glow-text">✨ Neon Countdown ✨</h1>
+
+  <!-- Input Card -->
+  <div class="glass-card">
+    <label class="block mb-3 font-semibold text-sm">Choose Event:</label>
+    <select id="event" class="mb-4" onchange="toggleNameField()">
+      <option>Birthday</option>
+      <option>Anniversary</option>
+      <option>Diwali</option>
+      <option>Holi</option>
+      <option>Nav-nine</option>
+      <option>Durga Puja</option>
+      <option>Ganesh Chaturthi</option>
+      <option>Janmashtami</option>
+      <option>Raksha Bandhan</option>
+      <option>Makar Sankranti</option>
+      <option>Custom</option>
+    </select>
+
+    <div id="nameBox" class="hidden">
+      <label class="block mb-3 font-semibold text-sm">Name:</label>
+      <input type="text" id="name" placeholder="Enter event name" class="mb-4" />
+    </div>
+
+    <label class="block mb-3 font-semibold text-sm">Set Date & Time:</label>
+    <input type="datetime-local" id="datetime" class="mb-4" />
+
+    <button onclick="startCountdown()" class="btn-primary">Start Timer</button>
+  </div>
+
+  <!-- Fullscreen Timer -->
+  <div id="fullscreen-timer" class="flex">
+    <div class="timer-box">
+      <span id="fs-days" class="timer-unit">0</span><span class="unit-label">D</span> :
+      <span id="fs-hours" class="timer-unit">0</span><span class="unit-label">H</span> :
+      <span id="fs-minutes" class="timer-unit">0</span><span class="unit-label">M</span> :
+      <span id="fs-seconds" class="timer-unit">0</span><span class="unit-label">S</span>
+    </div>
+  </div>
+
+  <!-- Fullscreen Celebration -->
+  <div id="celebration" class="flex">
+    <h1 id="celebrationText" class="celebration-text"></h1>
+    <button id="backBtn" class="back-btn"><< Back</button>
+  </div>
+
+  <script>
+    let countdown;
+    function toggleNameField() {
+      const event = document.getElementById("event").value;
+      document.getElementById("nameBox").style.display = 
+        (event === "Birthday" || event === "Anniversary") ? "block" : "none";
+    }
+
+    function startCountdown() {
+      clearInterval(countdown);
+      const event = document.getElementById("event").value;
+      const name = document.getElementById("name").value;
+      const dateTime = document.getElementById("datetime").value;
+
+      if (!dateTime) {
+        alert("Please select date and time");
+        return;
+      }
+
+      document.getElementById("fullscreen-timer").style.display = "flex";
+
+      const targetDate = new Date(dateTime).getTime();
+
+      countdown = setInterval(() => {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        if (distance <= 0) {
+          clearInterval(countdown);
+          document.getElementById("fullscreen-timer").style.display = "none";
+          showCelebration(event, name);
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("fs-days").innerText = days;
+        document.getElementById("fs-hours").innerText = hours;
+        document.getElementById("fs-minutes").innerText = minutes;
+        document.getElementById("fs-seconds").innerText = seconds;
+
+        const secEl = document.getElementById("fs-seconds");
+        secEl.classList.remove("blink");
+        if (days === 0 && hours === 0 && minutes === 0 && seconds <= 10) {
+          secEl.classList.add("blink");
+        }
+      }, 1000);
+    }
+
+    function showCelebration(event, name) {
+      const celebration = document.getElementById("celebration");
+      const text = document.getElementById("celebrationText");
+      const backBtn = document.getElementById("backBtn");
+
+      let message = "";
+      let btnStyle = "";
+      let bgStyle = "";
+      let className = "";
+
+      switch(event) {
+        case "Birthday":
+          message = `🎉 Happy Birthday ${name || "🎂"} 🎉`;
+          btnStyle = "background:#fff;color:#ff0077;";
+          bgStyle = "background: linear-gradient(45deg, #ff0077, #ff99cc, #ff0077); background-size: 200% 200%; animation: gradientFlow 10s ease infinite;";
+          className = "birthday";
+          break;
+        case "Anniversary":
+          message = `💖 Happy Anniversary ${name || ""} 💖`;
+          btnStyle = "background:#fff;color:#ff4db8;";
+          bgStyle = "background: radial-gradient(circle, #ff4db8, #ff99e6, #660033); background-size: cover;";
+          className = "anniversary";
+          break;
+        case "Diwali":
+          message = "✨ Happy Diwali! 🪔";
+          btnStyle = "background:#fff;color:#ffaa00;";
+          bgStyle = "background: linear-gradient(135deg, #ffaa00, #ff4500, #ffd700); background-size: 200% 200%; animation: gradientFlow 8s ease infinite;";
+          className = "diwali";
+          break;
+        case "Holi":
+          message = "🌈 Happy Holi! 🌸";
+          btnStyle = "background:#fff;color:#ff3399;";
+          bgStyle = "background: linear-gradient(90deg, #ff3399, #33cc33, #3399ff, #ffcc00); background-size: 400% 400%; animation: gradientFlow 12s ease infinite;";
+          className = "holi";
+          break;
+        case "Nav-nine":
+          message = "🙏 Happy Navratri! 🪔";
+          btnStyle = "background:#fff;color:#ff6600;";
+          bgStyle = "background: radial-gradient(circle, #ff6600, #ff9933, #cc3300); background-size: cover;";
+          className = "navratri";
+          break;
+        case "Durga Puja":
+          message = "🌺 Happy Durga Puja! 🙏";
+          btnStyle = "background:#fff;color:#ff3300;";
+          bgStyle = "background: linear-gradient(45deg, #ff3300, #ff6666, #cc0000); background-size: 200% 200%; animation: gradientFlow 10s ease infinite;";
+          className = "durga-puja";
+          break;
+        case "Ganesh Chaturthi":
+          message = "🐘 Ganpati Bappa Morya! 🙏";
+          btnStyle = "background:#000;color:#ff9933;";
+          bgStyle = "background: radial-gradient(circle, #ff9933, #ffcc66, #663300); background-size: cover;";
+          className = "ganesh-chaturthi";
+          break;
+        case "Janmashtami":
+          message = "🦚 Happy Janmashtami! 🎶";
+          btnStyle = "background:#fff;color:#0066ff;";
+          bgStyle = "background: linear-gradient(135deg, #0066ff, #00ccff, #0033cc); background-size: 200% 200%; animation: gradientFlow 8s ease infinite;";
+          className = "janmashtami";
+          break;
+        case "Raksha Bandhan":
+          message = "🫶 Happy Raksha Bandhan! 🎁";
+          btnStyle = "background:#fff;color:#cc00cc;";
+          bgStyle = "background: linear-gradient(90deg, #cc00cc, #ff66ff, #660066); background-size: 200% 200%; animation: gradientFlow 10s ease infinite;";
+          className = "raksha-bandhan";
+          break;
+        case "Makar Sankranti":
+          message = "🪁 Happy Makar Sankranti! ☀️";
+          btnStyle = "background:#000;color:#00ccff;";
+          bgStyle = "background: radial-gradient(circle, #00ccff, #66e6ff, #003366); background-size: cover;";
+          className = "makar-sankranti";
+          break;
+        default:
+          message = "🎊 Event Time Reached! 🎊";
+          btnStyle = "background:#6600ff;color:#fff;";
+          bgStyle = "background: linear-gradient(45deg, #6600ff, #cc33ff, #330099); background-size: 200% 200%; animation: gradientFlow 10s ease infinite;";
+          className = "custom";
+      }
+
+      celebration.style = bgStyle;
+      celebration.className = `flex ${className}`;
+      text.innerText = message;
+      backBtn.style = btnStyle;
+      celebration.style.display = "flex";
+
+      backBtn.onclick = () => {
+        celebration.style.display = "none";
+        celebration.className = "flex"; // Reset class
+      };
+    }
+
+    toggleNameField();
+  </script>
+</body>
+</html>
